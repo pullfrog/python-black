@@ -269,6 +269,7 @@ class Mode:
     preview: bool = False
     unstable: bool = False
     enabled_features: set[Preview] = field(default_factory=set)
+    exponential_function_spacing: bool = False
 
     def __contains__(self, feature: Preview) -> bool:
         """
@@ -316,6 +317,7 @@ class Mode:
             str(int(self.preview)),
             str(int(self.unstable)),
             features_and_magics,
+            str(int(self.exponential_function_spacing)),
         ]
         return ".".join(parts)
 
@@ -332,4 +334,5 @@ class Mode:
             self.preview,
             self.unstable,
             frozenset(self.enabled_features),
+            self.exponential_function_spacing,
         ))

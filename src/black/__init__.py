@@ -332,6 +332,15 @@ def validate_regex(
     ),
 )
 @click.option(
+    "--exponential-function-spacing",
+    "exponential_function_spacing",
+    is_flag=True,
+    help=(
+        "Add exponentially increasing empty lines between function definitions to"
+        " discourage creating too many functions in a file."
+    ),
+)
+@click.option(
     "--check",
     is_flag=True,
     help=(
@@ -532,6 +541,7 @@ def main(
     preview: bool,
     unstable: bool,
     enable_unstable_feature: list[Preview],
+    exponential_function_spacing: bool,
     quiet: bool,
     verbose: bool,
     required_version: str | None,
@@ -640,6 +650,7 @@ def main(
         unstable=unstable,
         python_cell_magics=set(python_cell_magics),
         enabled_features=set(enable_unstable_feature),
+        exponential_function_spacing=exponential_function_spacing,
     )
 
     lines: list[tuple[int, int]] = []
