@@ -544,6 +544,7 @@ class EmptyLineTracker:
     previous_block: LinesBlock | None = None
     previous_defs: list[Line] = field(default_factory=list)
     semantic_leading_comment: LinesBlock | None = None
+    function_count_at_depth: dict[int, int] = field(default_factory=dict)
 
     def maybe_empty_lines(self, current_line: Line) -> LinesBlock:
         """Return the number of extra empty lines before and after the `current_line`.
@@ -684,6 +685,10 @@ class EmptyLineTracker:
                     before = 1
                 else:
                     before = 2
+                    if self.mode.exponential_function_spacing and current_line.is_def:
+                        function_index = self.function_count_at_depth.get(depth, 0)
+                        self.function_count_at_depth[depth] = function_index + 1
+                        before = 2 ** function_index
 
         if current_line.is_decorator or current_line.is_def or current_line.is_class:
             return self._maybe_empty_lines_for_class_or_def(
@@ -776,7 +781,10 @@ class EmptyLineTracker:
             else:
                 newlines = 0
         else:
-            newlines = 1 if current_line.depth else 2
+            if self.mode.exponential_function_spacing and current_line.is_def:
+                newlines = before
+            else:
+                newlines = 1 if current_line.depth else 2
             # If a user has left no space after a dummy implementation, don't insert
             # new lines. This is useful for instance for @overload or Protocols.
             if self.previous_line.is_stub_def and not user_had_newline:
